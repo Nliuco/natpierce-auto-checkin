@@ -39,7 +39,13 @@ jobs:
       run: |
         # Run checkin.js and capture its output
         CHECKIN_OUTPUT=$(node checkin.js)
-        CHECKIN_RESULT=$(echo "$CHECKIN_OUTPUT" | awk -F'CHECKIN_RESULT: ' '/CHECKIN_RESULT:/ {print $2}')
+        CHECKIN_RESULT=$(printf '%s\n' "$CHECKIN_OUTPUT" | awk '
+          /^CHECKIN_RESULT:/ {
+            sub(/^CHECKIN_RESULT: /, "")
+            found = 1
+          }
+          found { print }
+        ')
 
         # Print the full output of checkin.js for debugging
         echo "Full checkin.js output:"
