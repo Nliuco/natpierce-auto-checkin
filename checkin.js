@@ -152,15 +152,17 @@ async function autoCheckIn() {
     }
     
     // 获取最终状态
-    const finalContent = await page.content();
+    const finalContent = await page.evaluate(() => document.body.innerText);
     const nextTimeMatch = finalContent.match(/下次可签到时间[：:]\s*(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2})/);
     const nextTime = nextTimeMatch ? nextTimeMatch[1] : '未知';
+    const expiryMatch = finalContent.match(/(?:服务)?到期时间[：:]\s*(\d{4}-\d{2}-\d{2}(?:\s+\d{2}:\d{2}:\d{2})?)/);
+    const expiryTime = expiryMatch ? expiryMatch[1] : '未知';
     
     if (result.code === 200) {
-      checkinResult = `签到成功！下次可签到时间: ${nextTime}`;
+      checkinResult = `签到成功！\n服务到期时间: ${expiryTime}\n下次可签到时间: ${nextTime}`;
       console.log('签到成功!');
     } else if (result.message && result.message.includes('服务尚未到期')) {
-      checkinResult = `${result.message}，下次可签到时间: ${nextTime}`;
+      checkinResult = `${result.message}\n服务到期时间: ${expiryTime}\n下次可签到时间: ${nextTime}`;
       console.log('服务尚未到期');
     } else {
       checkinResult = `签到失败: ${JSON.stringify(result)}`;
